@@ -23,6 +23,11 @@ flowchart LR
     K --> H
 ~~~
 
+Streamlit Community Cloud
+-------------------------
+
+Deploy app.py from main with Python 3.12 and leave Secrets empty. The hosted Linux environment uses eSpeak NG from packages.txt, verified dialogue templates and rule-based analysis when Ollama is absent. It does not connect to the developer's computer. Use public sample data only. Uploaded data is processed on the hosting server. The public demo accepts up to 15 MB combined.
+
 Run locally
 -----------
 

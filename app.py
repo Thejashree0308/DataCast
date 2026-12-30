@@ -1,3 +1,5 @@
+import sys
+import shutil
 from html import escape
 from advice import business_plan, definition, actions, prioritize, advice_for
 from narration import dashboard_dialogue, listener_dialogue
@@ -17,7 +19,18 @@ st.set_page_config(page_title="DataCast", layout="wide", initial_sidebar_state="
 st.title("DataCast")
 def read_table(upload):
     upload.seek(0)
+    if hosted and upload.size > 15 * 1024 * 1024:
+        raise ValueError("The public demo accepts files up to 15 MB.")
     if upload.name.lower().endswith(".xlsx"):
+        if hosted:
+            from zipfile import ZipFile, BadZipFile
+            try:
+                with ZipFile(upload) as archive:
+                    if sum(info.file_size for info in archive.infolist()) > 50000000:
+                        raise ValueError("This workbook is too large for the public demo.")
+            except BadZipFile as exc:
+                raise ValueError("The workbook is unreadable.") from exc
+            upload.seek(0)
         frame = pd.read_excel(upload, engine="openpyxl")
     else:
         frame = pd.read_csv(upload)
@@ -27,11 +40,17 @@ def read_table(upload):
     return frame
 
 
+hosted = sys.platform.startswith("linux") and not shutil.which("ollama")
 with st.sidebar:
+    if hosted:
+        st.info("Public demo. Use sample or non-confidential data only. This version uses verified scripts and offline speech.")
     files = st.file_uploader("Upload CSV or Excel files", type=["csv", "xlsx"],
                              accept_multiple_files=True, help="Select several files at once. Excel uses the first sheet.")
     retail = not files and st.selectbox("Example", ["UCI Online Retail II", "Synthetic sales"]) == "UCI Online Retail II"
     source = Path(__file__).with_name("retail.csv" if retail else "example.csv")
+    if hosted and sum(f.size for f in files)>15*1024*1024:
+        st.error("The public demo accepts up to 15 MB combined.")
+        st.stop()
     tables = {}
     combined = False
     selected = source.name
@@ -76,7 +95,7 @@ with st.sidebar:
     options = [c for c in df if c != date]
     metric = st.selectbox("Value to sum per day", options, index=options.index("cnt") if "cnt" in options else 0)
     dedup = st.checkbox("Remove identical rows", value=not files)
-    ai = st.checkbox("Use local Qwen", True)
+    ai = False if hosted else st.checkbox("Use local Qwen", True)
 
 try:
     if combined:
@@ -296,7 +315,7 @@ if latest and (latest["operation"] in ("concept","advice") or describe_question(
     listener = st.session_state.answers[0][:2]
 key = ("recommendations", priority, scope, tuple(facts.items()), ai, listener)
 if st.button("Generate podcast", type="primary"):
-    with st.spinner("Preparing dialogue and Windows speech"):
+    with st.spinner("Preparing dialogue and audio"):
         turns, status = episode(facts, ai)
         validate(turns, verified_facts())
         turns = dashboard_dialogue(turns, s, monthly, partial, week, flags, metric)
@@ -326,7 +345,7 @@ if "result" in st.session_state and st.session_state.result[0] == key:
         st.audio(wav, format="audio/wav")
         st.download_button("Download audio", wav, "episode.wav", "audio/wav")
     else:
-        st.error("Windows speech failed. Check the installed desktop voices and retry.")
+        st.error("Audio generation failed. The transcript is still available.")
     st.download_button("Download transcript", transcript, "episode.txt", "text/plain")
     with st.expander("Transcript"):
         st.text_area("Episode text", transcript, height=320, disabled=True, label_visibility="collapsed")

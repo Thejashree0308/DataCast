@@ -124,7 +124,28 @@ def episode(facts, ai=True, audit=None):
     return turns, status
 
 
+def linux_speech(turns):
+    import io
+    import wave
+    output = io.BytesIO()
+    with tempfile.TemporaryDirectory() as folder, wave.open(output,"wb") as dest:
+        filename = str(Path(folder)/"line.wav")
+        for i,(role,_,text) in enumerate(turns):
+            voice = "en-us+f3" if role=="Host" else "en-gb+m3"
+            subprocess.run(["espeak-ng","-v",voice,"-s","160","-b","1","-w",filename,"--stdin"],
+                           input=text.encode("utf8"),timeout=25,check=True,capture_output=True)
+            with wave.open(filename,"rb") as src:
+                if not i:
+                    dest.setparams(src.getparams())
+                dest.writeframes(src.readframes(src.getnframes()))
+    return output.getvalue()
+
+
 def speech(turns):
+    if sys.platform.startswith("linux"):
+        import shutil
+        if shutil.which("espeak-ng"):
+            return linux_speech(turns)
     if sys.platform != "win32":
         return portable_voice(turns)
     try:

@@ -13,3 +13,11 @@ first_metrics.json
 .streamlit/secrets.toml
 uploads/
 *.pyc
+
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets.toml
