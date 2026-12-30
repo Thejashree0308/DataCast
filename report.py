@@ -37,6 +37,6 @@ lines+=["",f"Mean {stats['mean']:.2f} s and median {stats['median']:.2f} s per v
         "", "[Rolling backtest](backtest.csv) on UCI gross sales through December 8, 2011. Mean daily MAE in GBP.", ""]
 for model,value in scores.loc["Mean"].items():
     lines.append(f"- {model} {value:,.2f}")
-readme=Path("README.md")
+readme=Path("TECHNICAL.md")
 readme.write_text(readme.read_text(encoding="utf8").split("\nMeasured results\n")[0]+"\n"+"\n".join(lines)+"\n",encoding="utf8")
 print(stats)
