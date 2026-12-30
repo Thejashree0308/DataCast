@@ -1,0 +1,95 @@
+{
+  "model": "qwen2.5:3b-instruct",
+  "cutoff": "2011-12-08",
+  "facts": {
+    "overview": "Historical gross sales in pounds before returns. Missing calendar days count as zero. Across 738 recorded days, the total was 20,332,803.32. The daily average was 27,551.22.",
+    "peak": "The highest daily total was 118,909.67 on September 27, 2010.",
+    "change": "The latest week totaled 385,674.83, compared with 313,519.14 the week before. The percentage change was +23.01%.",
+    "review": "Isolation Forest flagged 171 unusual daily totals. A flag alone does not prove an error. Start by checking September 27, 2010.",
+    "forecast": "December 9 to December 15, 2011 is a historical projection only. The selected method, Repeat last week, estimates 385,674.83 in total over the next seven days. Its average daily absolute error across four validation weeks was 11,119.16. Future errors may differ."
+  },
+  "schema": true,
+  "numeric": [
+    "overview"
+  ],
+  "fallback": [
+    "overview.analyst"
+  ],
+  "raw": {
+    "overview": {
+      "host": "What do the daily totals tell us?",
+      "analyst": "Well, the overview suggests a steady flow of sales. Across 738 recorded days, the total was 20,332,803.32 pounds. The daily average was 27,551.22 pounds."
+    },
+    "peak": {
+      "host": "Which day stands out at the top?",
+      "analyst": "This is the standout day. The highest daily total was 118,909.67 pounds on September 27, 2010."
+    },
+    "change": {
+      "host": "How does the latest week compare with the previous week?",
+      "analyst": "This is the latest comparison. The latest week totaled 385,674.83 pounds, compared with 313,519.14 the week before. The percentage change was +23.01%."
+    },
+    "review": {
+      "host": "What should we investigate before drawing conclusions?",
+      "analyst": "Isolation Forest flagged 171 unusual daily totals. A flag alone does not prove an error. Start by checking September 27, 2010."
+    },
+    "forecast": {
+      "host": "What does the forecast suggest, and how reliable is it?",
+      "analyst": "This is the forecast suggestion. December 9 to December 15, 2011 is a historical projection only. The selected method, Repeat last week, estimates 385,674.83 in total over the next seven days. Its average daily absolute error across four validation weeks was 11,119.16. Future errors may differ."
+    }
+  },
+  "script_seconds": 32.74401169992052,
+  "seconds": 34.946031800005585,
+  "wav_bytes": 4335130,
+  "turns": [
+    [
+      "Host",
+      "overview",
+      "What do the daily totals tell us?"
+    ],
+    [
+      "Analyst",
+      "overview",
+      "Historical gross sales in pounds before returns. Missing calendar days count as zero. Across 738 recorded days, the total was 20,332,803.32. The daily average was 27,551.22."
+    ],
+    [
+      "Host",
+      "peak",
+      "Which day stands out at the top?"
+    ],
+    [
+      "Analyst",
+      "peak",
+      "This is the standout day. The highest daily total was 118,909.67 pounds on September 27, 2010."
+    ],
+    [
+      "Host",
+      "change",
+      "How does the latest week compare with the previous week?"
+    ],
+    [
+      "Analyst",
+      "change",
+      "This is the latest comparison. The latest week totaled 385,674.83 pounds, compared with 313,519.14 the week before. The percentage change was +23.01%."
+    ],
+    [
+      "Host",
+      "review",
+      "What should we investigate before drawing conclusions?"
+    ],
+    [
+      "Analyst",
+      "review",
+      "Isolation Forest flagged 171 unusual daily totals. A flag alone does not prove an error. Start by checking September 27, 2010."
+    ],
+    [
+      "Host",
+      "forecast",
+      "What does the forecast suggest, and how reliable is it?"
+    ],
+    [
+      "Analyst",
+      "forecast",
+      "This is the forecast suggestion. December 9 to December 15, 2011 is a historical projection only. The selected method, Repeat last week, estimates 385,674.83 in total over the next seven days. Its average daily absolute error across four validation weeks was 11,119.16. Future errors may differ."
+    ]
+  ]
+}

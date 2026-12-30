@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.log
+retail.zip
+*.wav
+online_retail_II.xlsx
+
+answer-check.png
+Retail briefing.txt
+first_episode.json
+first_metrics.json
+.env
+.streamlit/secrets.toml
+uploads/
+*.pyc

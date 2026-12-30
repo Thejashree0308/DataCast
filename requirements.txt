@@ -1,0 +1,10 @@
+streamlit==1.45.1
+pandas==2.2.3
+numpy==1.26.4
+scikit-learn==1.6.1
+plotly==6.1.2
+openpyxl==3.1.5
+statsmodels==0.14.4
+pyttsx3==2.99
+jsonschema==4.23.0
+pywin32==312; sys_platform == "win32"

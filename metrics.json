@@ -1,0 +1,15 @@
+{
+  "distinct": 50,
+  "changed": 3,
+  "added": 3,
+  "reordered": 1,
+  "prompts": 50,
+  "schema": 50,
+  "numeric": 4,
+  "fallback": 18,
+  "mean": 8.153315311996266,
+  "median": 6.444316150038503,
+  "full_seconds": 34.946031800005585,
+  "initial_fallback": 10,
+  "extra_figures": 2
+}
