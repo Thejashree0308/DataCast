@@ -7,6 +7,8 @@ The project helps sales managers, business owners and operations teams review pe
 
 [Watch the 60-second demo](demo.mp4)
 
+![DataCast dashboard showing 738 days of gross sales, flagged days and a seven-day forecast](screenshots/dashboard.png)
+
 A weekly sales review
 ---------------------
 
@@ -22,14 +24,26 @@ Imagine a retail manager preparing for a weekly meeting. Sales are up, and the t
 
 The manager can see the increase on the chart and leave the meeting with a specific question to check against the order records.
 
+<details>
+<summary>See the recommendations for this sales review</summary>
+
+![Qwen prioritizes checking order counts and average order value to investigate the weekly sales increase](screenshots/recommendations.png)
+
+</details>
+
 How DataCast works
 ------------------
 
 1. **Prepare the data.** Upload one or more CSV or Excel files, select a date column and choose a measure such as sales or rentals. DataCast checks the records, offers duplicate removal and calculates daily totals.
 2. **Explore performance.** The dashboard shows the total, daily average, highest daily total and number of days observed. Monthly and weekday charts help users spot recurring patterns.
-3. **Ask a question.** Users can compare periods, request charts or ask what a business term means. For example, “Show monthly sales in 2010 as a donut chart and a bar chart” displays both views. The analyst can explain how much each month contributed.
+3. **Ask a question.** Users can compare periods, request charts or ask what a business term means. For example, “Show monthly sales in 2010 as a donut chart” shows that November accounted for 14.9% of the year’s gross sales.
+
+   ![Ask your data displays a monthly sales donut chart, a written answer and a spoken response](screenshots/question.png)
+
 4. **Review recommendations.** Each suggestion connects an observation to a practical check. For example, a day with no sales records may warrant checking the source file before treating it as a day with no demand.
 5. **Listen or share.** Generate a podcast with the latest question and answer, then download the audio and transcript. The analyst describes the charts so listeners can follow the findings without seeing the screen.
+
+   ![Generated podcast with audio controls, download options and a transcript of the host and analyst](screenshots/podcast.png)
 
 How the analyst checks the numbers
 ----------------------------------
