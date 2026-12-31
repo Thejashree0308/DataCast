@@ -5,7 +5,9 @@ DataCast turns a spreadsheet into an interactive dashboard and a two-voice podca
 
 The project helps sales managers, business owners and operations teams review performance without writing queries or interpreting every chart themselves. They can listen to a briefing before a meeting, then open the dashboard to check a figure or ask a follow-up question.
 
-[Watch the 60-second demo](demo.mp4)
+[Open the live DataCast demo](https://datacast-thejashree.streamlit.app/) | [Watch the 60-second demo](demo.mp4)
+
+The free Streamlit demo uses verified dialogue templates and eSpeak NG for two-voice audio. Try the included retail sample or use non-confidential files only. The hosted app processes uploads on Streamlit's servers. The [local version](TECHNICAL.md) also supports Qwen through Ollama for question interpretation, dialogue writing and recommendation ranking.
 
 ![DataCast dashboard showing 738 days of gross sales, flagged days and a seven-day forecast](screenshots/dashboard.png)
 
