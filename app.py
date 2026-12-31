@@ -14,6 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from analysis import clean, anomalies, forecast, evidence
+from browser_voice import windows_playback
 from podcast import episode, speech, validate
 
 st.set_page_config(page_title="DataCast", layout="wide", initial_sidebar_state="expanded")
@@ -209,7 +210,9 @@ with ask:
                 for j, plot in enumerate(plots):
                     st.plotly_chart(plot, use_container_width=True, theme=None, key=f"reply-{i}-{j}")
             if len(entry) >= 3 and entry[2]:
-                st.audio(entry[2], format="audio/wav", autoplay=bool(submitted and query.strip() and i == 0))
+                if hosted:
+                    windows_playback([("Host", "listener", question), ("Analyst", "listener", result)])
+                st.audio(entry[2], format="audio/wav", autoplay=bool(not hosted and submitted and query.strip() and i == 0))
             else:
                 st.warning("Audio unavailable. Submit the question again to retry.")
 
@@ -343,6 +346,8 @@ if "result" in st.session_state and st.session_state.result[0] == key:
     transcript = "Daily totals: " + metric + "\n\n" + "\n\n".join(f"{who}: {line}" for who, _, line in turns)
     st.write(status)
     if wav:
+        if hosted:
+            windows_playback(turns)
         st.audio(wav, format="audio/wav")
         st.download_button("Download audio", wav, "episode.wav", "audio/wav")
     else:

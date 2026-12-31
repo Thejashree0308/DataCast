@@ -51,9 +51,17 @@ class Tests(unittest.TestCase):
         self.assertEqual(spoken("2011-12: \u00a31,250.05, -2%"),
                          "December 2011: 1250 pounds and 5 pence, minus 2 percent")
 
+    @unittest.skipUnless(__import__("sys").platform == "win32", "Windows voices")
+    def test_original_voices(self):
+        from neural_speech import windows_speech
+        lines = [("Host", "", "What changed?"), ("Analyst", "", "Sales increased.")]
+        with wave.open(io.BytesIO(windows_speech(lines))) as wav:
+            self.assertGreater(wav.getnframes(), wav.getframerate())
+
     def test_neural_audio(self):
+        from neural_speech import piper_speech
         import audioop
-        data = speech([("Analyst","test","The average was ten pounds."),
+        data = piper_speech([("Analyst","test","The average was ten pounds."),
                        ("Host","test","What changed?")])
         with wave.open(io.BytesIO(data)) as wav:
             self.assertGreater(wav.getnframes(),wav.getframerate())

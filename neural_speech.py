@@ -2,6 +2,9 @@ import calendar
 import io
 import json
 import re
+import subprocess
+import sys
+import tempfile
 import threading
 import wave
 from datetime import date
@@ -71,7 +74,29 @@ def phrases(text):
             yield sentence
 
 
+def windows_speech(turns):
+    script = Path(__file__).with_name("voice.ps1").read_text(encoding="utf-8")
+    lines = [{"role": role, "text": text} for role, _, text in turns]
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "lines.json").write_text(json.dumps(lines), encoding="utf-8")
+        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                       cwd=root, creationflags=subprocess.CREATE_NO_WINDOW, check=True,
+                       capture_output=True, timeout=120)
+        return (root / "episode.wav").read_bytes()
+
+
 def speech(turns):
+    if sys.platform == "win32":
+        turns = list(turns)
+        try:
+            return windows_speech(turns)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return piper_speech(turns)
+
+
+def piper_speech(turns):
     from piper import SynthesisConfig
 
     output = io.BytesIO()

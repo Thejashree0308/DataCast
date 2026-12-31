@@ -108,7 +108,7 @@ Patterns shows monthly totals, weekday averages and a daily total histogram for 
 Linux and macOS
 ---------------
 
-Use Python 3.10 to 3.12 and install requirements.txt. Run python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8517. For local generation, start Ollama and pull qwen2.5:3b-instruct. Speech uses the bundled [Piper voice model](voices/NOTICE.md) on CPU. The first request loads the model. Text stays on the machine running the app.
+Use Python 3.10 to 3.12 and install requirements.txt. Run python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8517. For local generation, start Ollama and pull qwen2.5:3b-instruct. Windows first uses David Desktop and Zira Desktop via System.Speech. When unavailable, speech uses the bundled [Piper voice model](voices/NOTICE.md) on CPU. The first request loads the model. Text stays on the machine running the app.
 
 Demo reproduction
 -----------------
