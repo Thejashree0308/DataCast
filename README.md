@@ -54,4 +54,6 @@ Isolation Forest flags unusual days for review. When enough consecutive days are
 
 The retail example uses daily gross sales derived from D. Chen's [Online Retail II](https://doi.org/10.24432/C5CG6D) dataset, published by UCI under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It excludes cancellations and nonpositive sales lines. Days without qualifying records count as zero recorded sales.
 
+The original DataCast code is available under the [MIT License](LICENSE).
+
 [Technical guide](TECHNICAL.md)
