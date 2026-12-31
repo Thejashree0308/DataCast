@@ -1,0 +1,36 @@
+name: DataCast tests
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    env:
+      DATACAST_HOSTED: "1"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install Linux speech engine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng
+      - name: Install and check dependencies
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python -m pip check
+      - name: Run full test suite
+        run: python -m unittest discover -v
