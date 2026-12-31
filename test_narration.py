@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import io
 import unittest
 import wave
@@ -14,9 +15,10 @@ class NarrativeTests(unittest.TestCase):
             answer,charts=sample.ask(question)
             self.assertGreater(len(listener_dialogue(answer,charts)),len(answer),question)
 
+    @patch.dict("os.environ", DATACAST_HOSTED="1")
     def test_episode(self):
         app=AppTest.from_file("app.py",default_timeout=120).run()
-        next(c for c in app.checkbox if c.label=="Use local Qwen").uncheck()
+        self.assertNotIn("Use local Qwen", [c.label for c in app.checkbox])
         app.text_input[0].input("Show a donut and bar chart for monthly sales in 2010")
         next(b for b in app.button if b.label=="Ask").click().run()
         next(b for b in app.button if b.label=="Generate podcast").click().run()

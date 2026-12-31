@@ -28,6 +28,19 @@ Streamlit Community Cloud
 
 Deploy app.py from main with Python 3.12 and leave Secrets empty. The hosted Linux environment uses eSpeak NG from packages.txt, verified dialogue templates and rule-based analysis when Ollama is absent. It does not connect to the developer's computer. Use public sample data only. Uploaded data is processed on the hosting server. The public demo accepts up to 15 MB combined.
 
+Testing a clean installation
+----------------------------
+
+Use a new Python 3.10 to 3.12 virtual environment. On Linux, install the espeak-ng system package before running the audio tests. In the activated environment, run
+
+    python -m pip install --only-binary=:all: -r requirements.txt
+    python -m pip check
+    python -m unittest discover -v
+
+Use the same interpreter for installation, tests and Streamlit. The Arrow test sends a table of dates and daily values from pandas to PyArrow and back. This catches binary compatibility problems that package metadata checks can miss.
+
+Set DATACAST_HOSTED=1 to exercise the template interface without Ollama on any system. Unset it to restore normal local model detection. The Windows SAPI fallback test runs only on Windows.
+
 Run locally
 -----------
 

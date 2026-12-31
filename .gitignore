@@ -21,3 +21,4 @@ uploads/
 *.p12
 credentials*.json
 secrets.toml
+.venv-verify/

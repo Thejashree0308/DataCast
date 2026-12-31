@@ -14,6 +14,13 @@ class Tests(unittest.TestCase):
     def setUp(self):
         self.s, self.removed, self.invalid = clean(pd.read_csv("example.csv"), "date", "sales", True)
 
+    def test_arrow_roundtrip(self):
+        import numpy as np
+        import pyarrow as pa
+        frame = pd.DataFrame({"date": self.s.index, "total": self.s.to_numpy(dtype=np.float64)})
+        restored = pa.Table.from_pandas(frame, preserve_index=False).to_pandas()
+        pd.testing.assert_frame_equal(frame, restored)
+
     def test_clean(self):
         self.assertEqual((len(self.s), self.removed, self.invalid), (180, 1, 2))
         self.assertAlmostEqual(self.s.sum(), 176884.24)
@@ -65,10 +72,12 @@ class Tests(unittest.TestCase):
         print(len(calendar), calendar.sum(), scores.mean(), method, predicted.sum())
         self.assertEqual(str(predicted.index.min().date()), "2011-12-09")
 
+    @patch.dict("os.environ", DATACAST_HOSTED="1")
     def test_template_ui(self):
         app = AppTest.from_file("app.py", default_timeout=220).run()
         app.selectbox[0].select("Synthetic sales").run()
-        app.checkbox[-1].uncheck().run()
+        self.assertNotIn("Use local Qwen", [c.label for c in app.checkbox])
+        self.assertTrue(next(c for c in app.checkbox if c.label=="Remove identical rows").value)
         next(b for b in app.button if b.label == "Generate podcast").click().run()
         self.assertFalse(app.exception)
         self.assertEqual(app.session_state["result"][2], "Template")
@@ -176,6 +185,7 @@ class Tests(unittest.TestCase):
     def test_multiple_uploads(self):
         def upload(name, data):
             obj = io.BytesIO(data)
+            obj.size = len(data)
             obj.name = name
             return obj
 
@@ -205,7 +215,7 @@ class Tests(unittest.TestCase):
         app = AppTest.from_file("app.py", default_timeout=220).run()
         self.assertFalse(app.exception)
         self.assertEqual(len(app.get("plotly_chart")), 4)
-        self.assertIn("GBP", str(app.text[0].value))
+        self.assertTrue(any("GBP" in el.value for el in app.text))
         next(b for b in app.button if b.label == "Generate podcast").click().run()
         self.assertFalse(app.exception)
         _, turns, status, wav = app.session_state["result"]

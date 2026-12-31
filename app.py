@@ -1,3 +1,4 @@
+import os
 import sys
 import shutil
 from html import escape
@@ -40,7 +41,7 @@ def read_table(upload):
     return frame
 
 
-hosted = sys.platform.startswith("linux") and not shutil.which("ollama")
+hosted = os.getenv("DATACAST_HOSTED") == "1" or (sys.platform.startswith("linux") and not shutil.which("ollama"))
 with st.sidebar:
     if hosted:
         st.info("Public demo. Use sample or non-confidential data only. This version uses verified scripts and offline speech.")

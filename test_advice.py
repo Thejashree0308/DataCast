@@ -29,9 +29,10 @@ class AdviceTests(unittest.TestCase):
             with patch("advice.generate",return_value=result):
                 self.assertEqual(prioritize(rows,"what should we do?"),expected)
 
+    @patch.dict("os.environ", DATACAST_HOSTED="1")
     def test_spoken_definition(self):
         app=AppTest.from_file("app.py",default_timeout=150).run()
-        next(c for c in app.checkbox if c.label=="Use local Qwen").uncheck()
+        self.assertNotIn("Use local Qwen", [c.label for c in app.checkbox])
         for q in ["What should we do next?", "What is gross sales?"]:
             app.text_input[0].input(q)
             next(b for b in app.button if b.label=="Ask").click().run()
