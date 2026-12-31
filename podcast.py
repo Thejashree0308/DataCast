@@ -1,8 +1,6 @@
 import json
 import re
-import subprocess
-import tempfile
-from pathlib import Path
+from neural_speech import speech
 from urllib.request import Request, urlopen
 
 MODEL = "qwen2.5:3b-instruct"
@@ -16,7 +14,6 @@ QUESTIONS = {
 
 
 from jsonschema import validate as check_schema, ValidationError
-import sys
 
 
 def generate(prompt, schema, limit=850, temperature=0.4):
@@ -122,111 +119,3 @@ def episode(facts, ai=True, audit=None):
         status = (f"Local Qwen / {len(turns)-len(log['fallback'])} of {len(turns)} lines accepted" if data
                   else "Using verified templates. Local generation failed validation or was unavailable.")
     return turns, status
-
-
-def linux_speech(turns):
-    import io
-    import wave
-    output = io.BytesIO()
-    with tempfile.TemporaryDirectory() as folder, wave.open(output,"wb") as dest:
-        filename = str(Path(folder)/"line.wav")
-        for i,(role,_,text) in enumerate(turns):
-            voice = "en-us+f3" if role=="Host" else "en-gb+m3"
-            subprocess.run(["espeak-ng","-v",voice,"-s","160","-b","1","-w",filename,"--stdin"],
-                           input=text.encode("utf8"),timeout=25,check=True,capture_output=True)
-            with wave.open(filename,"rb") as src:
-                if not i:
-                    dest.setparams(src.getparams())
-                dest.writeframes(src.readframes(src.getnframes()))
-    return output.getvalue()
-
-
-def speech(turns):
-    if sys.platform.startswith("linux"):
-        import shutil
-        if shutil.which("espeak-ng"):
-            return linux_speech(turns)
-    if sys.platform != "win32":
-        return portable_voice(turns)
-    try:
-        return windows_voice(turns)
-    except (OSError, subprocess.SubprocessError):
-        return portable_voice(turns)
-
-
-def portable_voice(turns):
-    with tempfile.TemporaryDirectory() as folder:
-        output = Path(folder)/"voice.wav"
-        subprocess.run([sys.executable, str(Path(__file__).resolve()), str(output)],
-                       input=json.dumps(turns).encode(), timeout=90, check=True, capture_output=True)
-        return output.read_bytes()
-
-
-def render_sapi(turns):
-    from win32com.client import Dispatch
-    speaker = Dispatch("SAPI.SpVoice")
-    voices = speaker.GetVoices()
-    stream = Dispatch("SAPI.SpFileStream")
-    with tempfile.TemporaryDirectory() as folder:
-        output = Path(folder) / "speech.wav"
-        stream.Open(str(output), 3, False)
-        try:
-            speaker.AudioOutputStream = stream
-            for i, (_, _, text) in enumerate(turns):
-                speaker.Voice = voices.Item((i % 2) % voices.Count)
-                speaker.Rate = i % 2
-                speaker.Speak(text, 16)
-        finally:
-            stream.Close()
-        return output.read_bytes()
-
-
-def render_portable(turns):
-    if sys.platform == "win32":
-        return render_sapi(turns)
-    try:
-        import pyttsx3
-        import wave
-        import io
-        import aifc
-        import audioop
-        engine = pyttsx3.init()
-        voices = engine.getProperty("voices")
-        out = io.BytesIO()
-        with tempfile.TemporaryDirectory() as folder, wave.open(out,"wb") as dest:
-            dest.setparams((1,2,22050,0,"NONE","PCM"))
-            for i, (_,_,line) in enumerate(turns):
-                mac = sys.platform == "darwin"
-                filename = str(Path(folder)/(str(i)+(".aiff" if mac else ".wav")))
-                engine.setProperty("voice",voices[(i%2)%len(voices)].id)
-                engine.setProperty("rate",155 + (i%2)*15)
-                engine.save_to_file(line, filename)
-                engine.runAndWait()
-                with (aifc if mac else wave).open(filename,"rb") as src:
-                    raw = src.readframes(src.getnframes())
-                    if not raw or src.getsampwidth()!=2:
-                        raise ValueError("Expected 16-bit audio")
-                    if mac:
-                        raw = audioop.byteswap(raw,2)
-                    if src.getnchannels()==2:
-                        raw = audioop.tomono(raw,2,0.5,0.5)
-                    dest.writeframes(audioop.ratecv(raw,2,1,src.getframerate(),22050,None)[0])
-        return out.getvalue()
-    except Exception as exc:
-        raise OSError("Check installed speech voices") from exc
-
-
-def windows_voice(turns):
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder)
-        (path / "lines.json").write_text(json.dumps([t[2] for t in turns]), encoding="ascii")
-        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-                        Path(__file__).with_name("voice.ps1").read_text(encoding="utf-8-sig")],
-                       cwd=folder, check=True, capture_output=True, timeout=100,
-                       creationflags=subprocess.CREATE_NO_WINDOW)
-        return (path / "episode.wav").read_bytes()
-
-
-
-if __name__ == "__main__" and len(sys.argv)==2:
-    Path(sys.argv[1]).write_bytes(render_portable(json.load(sys.stdin)))

@@ -45,12 +45,16 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(turns, facts)
 
-    @unittest.skipUnless(__import__("sys").platform == "win32", "Windows SAPI")
-    def test_windows_fallback(self):
+    def test_voice_roles_and_pronunciation(self):
+        from neural_speech import engine, spoken
+        self.assertEqual(engine()[1], {"Host": 95, "Analyst": 107})
+        self.assertEqual(spoken("2011-12: \u00a31,250.05, -2%"),
+                         "December 2011: 1250 pounds and 5 pence, minus 2 percent")
+
+    def test_neural_audio(self):
         import audioop
-        with patch("podcast.windows_voice", side_effect=OSError("PowerShell unavailable")):
-            data = speech([("Host","test","What was the average?"),
-                           ("Analyst","test","The average was ten pounds.")])
+        data = speech([("Analyst","test","The average was ten pounds."),
+                       ("Host","test","What changed?")])
         with wave.open(io.BytesIO(data)) as wav:
             self.assertGreater(wav.getnframes(),wav.getframerate())
             self.assertGreater(audioop.rms(wav.readframes(wav.getnframes()),wav.getsampwidth()),0)

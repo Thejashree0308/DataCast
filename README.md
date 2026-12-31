@@ -7,7 +7,7 @@ The project helps sales managers, business owners and operations teams review pe
 
 [Open the live DataCast demo](https://datacast-thejashree.streamlit.app/) | [Watch the 60-second demo](demo.mp4)
 
-The free Streamlit demo uses verified dialogue templates and eSpeak NG for two-voice audio. Try the included retail sample or use non-confidential files only. The hosted app processes uploads on Streamlit's servers. The [local version](TECHNICAL.md) also supports Qwen through Ollama for question interpretation, dialogue writing and recommendation ranking.
+The free Streamlit demo uses verified dialogue templates and [Piper](voices/NOTICE.md) for offline speech. A male host asks the questions and a female analyst explains the results. Try the included retail sample or use non-confidential files only. The hosted app processes uploads on Streamlit's servers. The [local version](TECHNICAL.md) also supports Qwen through Ollama for question interpretation, dialogue writing and recommendation ranking.
 
 ![DataCast dashboard showing 738 days of gross sales, flagged days and a seven-day forecast](screenshots/dashboard.png)
 

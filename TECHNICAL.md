@@ -26,12 +26,12 @@ flowchart LR
 Streamlit Community Cloud
 -------------------------
 
-Deploy app.py from main with Python 3.12 and leave Secrets empty. The hosted Linux environment uses eSpeak NG from packages.txt, verified dialogue templates and rule-based analysis when Ollama is absent. It does not connect to the developer's computer. Use public sample data only. Uploaded data is processed on the hosting server. The public demo accepts up to 15 MB combined.
+Deploy app.py from main with Python 3.12 and leave Secrets empty. The hosted Linux environment uses the bundled Piper voice model, verified dialogue templates and rule-based analysis when Ollama is absent. It does not connect to the developer's computer. Use public sample data only. Uploaded data is processed on the hosting server. The public demo accepts up to 15 MB combined.
 
 Testing a clean installation
 ----------------------------
 
-Use a new Python 3.10 to 3.12 virtual environment. On Linux, install the espeak-ng system package before running the audio tests. In the activated environment, run
+Use a new Python 3.10 to 3.12 virtual environment. In the activated environment, run
 
     python -m pip install --only-binary=:all: -r requirements.txt
     python -m pip check
@@ -39,7 +39,7 @@ Use a new Python 3.10 to 3.12 virtual environment. On Linux, install the espeak-
 
 Use the same interpreter for installation, tests and Streamlit. The Arrow test sends a table of dates and daily values from pandas to PyArrow and back. This catches binary compatibility problems that package metadata checks can miss.
 
-Set DATACAST_HOSTED=1 to exercise the template interface without Ollama on any system. Unset it to restore normal local model detection. The Windows SAPI fallback test runs only on Windows.
+Set DATACAST_HOSTED=1 to exercise the template interface without Ollama on any system. Unset it to restore normal local model detection.
 
 Run locally
 -----------
@@ -75,7 +75,7 @@ Read metrics.json as counts out of 50. schema counts first-pass adherence. fallb
 Setup on another Windows machine
 --------------------------------
 
-Use Python 3.10, Windows PowerShell with System.Speech and English desktop voices. Install Ollama and start it for local generation. In this folder run the following commands if rebuilding.
+Use Python 3.10. Install Ollama and start it for local generation. In this folder run the following commands if rebuilding.
 
     py -3.10 -m venv .venv
     .venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -85,7 +85,7 @@ Use Python 3.10, Windows PowerShell with System.Speech and English desktop voice
     .venv\Scripts\python.exe -m unittest -v
     .\Start.cmd
 
-Only preparation needs the original workbook. Place online_retail_II.xlsx beside prepare.py. The script never downloads or edits it. Use bundled CSV files and source.json to skip regeneration. Initial setup may require internet. Run tests from this directory. app.py is the Streamlit entry point, analysis.py handles calculations, podcast.py handles local generation and validation, voice.ps1 renders speech.
+Only preparation needs the original workbook. Place online_retail_II.xlsx beside prepare.py. The script never downloads or edits it. Use bundled CSV files and source.json to skip regeneration. Initial setup may require internet. Run tests from this directory. app.py is the Streamlit entry point, analysis.py handles calculations, podcast.py handles local generation and validation, neural_speech.py renders speech.
 
 Ask your data
 -------------
@@ -108,7 +108,7 @@ Patterns shows monthly totals, weekday averages and a daily total histogram for 
 Linux and macOS
 ---------------
 
-Use Python 3.10 to 3.12. Create a virtual environment and install requirements.txt. Start Ollama locally and pull qwen2.5:3b-instruct. Linux requires eSpeak NG and its shared library. macOS uses installed system voices via pyttsx3. The portable backend has a 90-second process timeout. Voices depend on the operating system. Run python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8517. Windows uses System.Speech with direct SAPI via pywin32 if PowerShell fails. Only the Windows workflow was exercised on the development laptop.
+Use Python 3.10 to 3.12 and install requirements.txt. Run python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8517. For local generation, start Ollama and pull qwen2.5:3b-instruct. Speech uses the bundled [Piper voice model](voices/NOTICE.md) on CPU. The first request loads the model. Text stays on the machine running the app.
 
 Demo reproduction
 -----------------

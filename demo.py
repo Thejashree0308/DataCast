@@ -69,8 +69,8 @@ def record():
         capture(24)
         browser.close()
         pcm = []
-        for line in lines:
-            wav = speech([("Host","demo",line)])
+        for index, line in enumerate(lines):
+            wav = speech([("Host" if index % 2 == 0 else "Analyst","demo",line)])
             with wave.open(io.BytesIO(wav)) as w:
                 rate = w.getframerate()
                 assert w.getsampwidth()==2 and w.getnchannels()==1
